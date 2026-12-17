@@ -142,6 +142,21 @@ function buildTransportRequest(handoff, options = {}) {
     contract_id: handoff.contract_id,
     contract_hash: handoff.contract_hash,
     implementation_head_sha: handoff.implementation_head_sha,
+    // v1.8 additive: real providers need the diff base. Optional at the
+    // transport layer (fake/local v1.7 flows keep working without it);
+    // a real adapter fails closed when it is missing or invalid.
+    base_head_sha:
+      typeof options.base_head_sha === "string"
+        ? options.base_head_sha
+        : typeof handoff.base_head_sha === "string"
+          ? handoff.base_head_sha
+          : null,
+    repository_id:
+      typeof options.repository_id === "string"
+        ? options.repository_id
+        : typeof handoff.repository_id === "string"
+          ? handoff.repository_id
+          : null,
     executor_identity: handoff.executor_identity,
     requested_reviewer_identity: reviewerIdentity,
     reviewer_class: provider,
@@ -182,6 +197,26 @@ function validateHandoff(handoff) {
     return {
       classification: CLASSIFICATION.TRANSPORT_BLOCKED,
       reasons: ["implementation_head_sha is missing or not an exact git SHA"],
+    };
+  }
+  if (
+    handoff.base_head_sha !== undefined &&
+    handoff.base_head_sha !== null &&
+    (typeof handoff.base_head_sha !== "string" || !GIT_SHA.test(handoff.base_head_sha))
+  ) {
+    return {
+      classification: CLASSIFICATION.TRANSPORT_BLOCKED,
+      reasons: ["base_head_sha is present but is not an exact git SHA"],
+    };
+  }
+  if (
+    handoff.repository_id !== undefined &&
+    handoff.repository_id !== null &&
+    (typeof handoff.repository_id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(handoff.repository_id))
+  ) {
+    return {
+      classification: CLASSIFICATION.TRANSPORT_BLOCKED,
+      reasons: ["repository_id is present but is not a plain operator label"],
     };
   }
   const reviewer = handoff.requested_reviewer_identity || handoff.reviewer_identity;
@@ -244,6 +279,12 @@ function validateTransportResponse(request, response) {
   }
   if (identityKey(reviewer) !== identityKey(request.requested_reviewer_identity)) {
     return { classification: CLASSIFICATION.TRANSPORT_IDENTITY_CONFLICT, reasons: ["reviewer_identity mismatch"] };
+  }
+  if (request.base_head_sha && response.base_head_sha && response.base_head_sha !== request.base_head_sha) {
+    return { classification: CLASSIFICATION.TRANSPORT_CORRUPT_BINDING, reasons: ["base_head_sha mismatch"] };
+  }
+  if (request.repository_id && response.repository_id && response.repository_id !== request.repository_id) {
+    return { classification: CLASSIFICATION.TRANSPORT_CORRUPT_BINDING, reasons: ["repository_id mismatch"] };
   }
   const provider = response.provider || response.reviewer_class;
   if (provider && provider !== request.provider) {
