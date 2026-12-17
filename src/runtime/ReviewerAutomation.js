@@ -349,6 +349,16 @@ class ReviewerAutomation {
     }
 
     const headErrors = this.#assertHeadSha(input.implementation_head_sha, "implementation_head_sha");
+    if (input.base_head_sha !== undefined && input.base_head_sha !== null) {
+      headErrors.push(...this.#assertHeadSha(input.base_head_sha, "base_head_sha"));
+    }
+    if (
+      input.repository_id !== undefined &&
+      input.repository_id !== null &&
+      (typeof input.repository_id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(input.repository_id))
+    ) {
+      headErrors.push("repository_id is present but is not a plain operator label");
+    }
     const bindingErrors = this.#bindingErrors(loaded);
     const requestedIdentity =
       typeof input.requested_reviewer_identity === "string"
@@ -425,6 +435,11 @@ class ReviewerAutomation {
       contract_id: loaded.task.contract_id,
       contract_hash: loaded.task.contract_hash,
       implementation_head_sha: input.implementation_head_sha,
+      // v1.8 additive: diff base + repository label for real providers.
+      // Optional here; validated for format when present, required by
+      // the real adapter itself before any invocation.
+      base_head_sha: typeof input.base_head_sha === "string" ? input.base_head_sha : null,
+      repository_id: typeof input.repository_id === "string" ? input.repository_id : null,
       executor_identity: executorIdentity,
       requested_reviewer_identity: requestedIdentity,
       reviewer_class: reviewerClass,
