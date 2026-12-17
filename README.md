@@ -11,3 +11,7 @@ Task Dispatch runtime v0.8 (assignment + LEASED execution + READY + JSON package
 Executor Exchange runtime v0.9 (local outbox/inbox + `execution_handoff` ingest; human-triggered CLI; not Cursor/Claude automation, not approval): see `control-plane/evidence/EXECUTOR_EXCHANGE_V09.md`.
 
 Pre-Execution Gate v1.0 (human ack → Task AUTHORIZED; operational start authorization only; not GitHub/PR/merge approval; no agent spawn): see `control-plane/evidence/PRE_EXECUTION_GATE_V10.md`.
+
+Reviewer Automation v1.6 (governed reviewer lifecycle, fake adapter, exact-head binding; not approval/merge/completion): see `control-plane/evidence/REVIEWER_AUTOMATION_V16.md`.
+
+Reviewer Transport v1.7 (provider-neutral process transport, fake/local provider only, replay-safe invocation tracking; no real Claude/GPT, not approval): see `control-plane/evidence/REVIEWER_TRANSPORT_V17.md`.

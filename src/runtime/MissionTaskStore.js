@@ -154,6 +154,42 @@ class MissionTaskStore {
   async listReviewResults() {
     throw new Error("MissionTaskStore.listReviewResults is not implemented");
   }
+
+  async putReviewTransportRequest(_transportRequestId, _doc) {
+    throw new Error("MissionTaskStore.putReviewTransportRequest is not implemented");
+  }
+
+  async getReviewTransportRequest(_transportRequestId) {
+    throw new Error("MissionTaskStore.getReviewTransportRequest is not implemented");
+  }
+
+  async listReviewTransportRequests() {
+    throw new Error("MissionTaskStore.listReviewTransportRequests is not implemented");
+  }
+
+  async putReviewTransportAttempt(_transportRequestId, _doc) {
+    throw new Error("MissionTaskStore.putReviewTransportAttempt is not implemented");
+  }
+
+  async getReviewTransportAttempt(_transportRequestId) {
+    throw new Error("MissionTaskStore.getReviewTransportAttempt is not implemented");
+  }
+
+  async listReviewTransportAttempts() {
+    throw new Error("MissionTaskStore.listReviewTransportAttempts is not implemented");
+  }
+
+  async putReviewTransportResponse(_transportRequestId, _doc) {
+    throw new Error("MissionTaskStore.putReviewTransportResponse is not implemented");
+  }
+
+  async getReviewTransportResponse(_transportRequestId) {
+    throw new Error("MissionTaskStore.getReviewTransportResponse is not implemented");
+  }
+
+  async listReviewTransportResponses() {
+    throw new Error("MissionTaskStore.listReviewTransportResponses is not implemented");
+  }
 }
 
 function assertStore(store) {
