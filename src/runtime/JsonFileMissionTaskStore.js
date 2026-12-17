@@ -66,6 +66,9 @@ class JsonFileMissionTaskStore extends MissionTaskStore {
     this.runnerAttemptsDir = path.join(this.rootDir, "runner-attempts");
     this.reviewHandoffsDir = path.join(this.rootDir, "review-handoffs");
     this.reviewResultsDir = path.join(this.rootDir, "review-results");
+    this.reviewTransportRequestsDir = path.join(this.rootDir, "review-transport-requests");
+    this.reviewTransportAttemptsDir = path.join(this.rootDir, "review-transport-attempts");
+    this.reviewTransportResponsesDir = path.join(this.rootDir, "review-transport-responses");
   }
 
   #missionPath(missionId) {
@@ -131,6 +134,34 @@ class JsonFileMissionTaskStore extends MissionTaskStore {
 
   #reviewResultPath(reviewId) {
     return path.join(this.reviewResultsDir, `${this.#assertReviewId(reviewId)}.json`);
+  }
+
+  #assertTransportRequestId(transportRequestId) {
+    if (typeof transportRequestId !== "string" || !/^RT-[a-f0-9]{32}$/.test(transportRequestId)) {
+      throw new Error(`invalid transport request id: ${JSON.stringify(transportRequestId)}`);
+    }
+    return transportRequestId;
+  }
+
+  #reviewTransportRequestPath(transportRequestId) {
+    return path.join(
+      this.reviewTransportRequestsDir,
+      `${this.#assertTransportRequestId(transportRequestId)}.json`,
+    );
+  }
+
+  #reviewTransportAttemptPath(transportRequestId) {
+    return path.join(
+      this.reviewTransportAttemptsDir,
+      `${this.#assertTransportRequestId(transportRequestId)}.json`,
+    );
+  }
+
+  #reviewTransportResponsePath(transportRequestId) {
+    return path.join(
+      this.reviewTransportResponsesDir,
+      `${this.#assertTransportRequestId(transportRequestId)}.json`,
+    );
   }
 
   #transitionFile(executionId, suffix) {
@@ -396,6 +427,54 @@ class JsonFileMissionTaskStore extends MissionTaskStore {
 
   async listReviewResults() {
     return this.#listJsonDocs(this.reviewResultsDir);
+  }
+
+  async putReviewTransportRequest(transportRequestId, doc) {
+    if (!doc || typeof doc !== "object") {
+      throw new Error("putReviewTransportRequest requires a transport request document");
+    }
+    writeJsonAtomic(this.#reviewTransportRequestPath(transportRequestId), doc);
+    return doc;
+  }
+
+  async getReviewTransportRequest(transportRequestId) {
+    return readJsonIfPresent(this.#reviewTransportRequestPath(transportRequestId));
+  }
+
+  async listReviewTransportRequests() {
+    return this.#listJsonDocs(this.reviewTransportRequestsDir);
+  }
+
+  async putReviewTransportAttempt(transportRequestId, doc) {
+    if (!doc || typeof doc !== "object") {
+      throw new Error("putReviewTransportAttempt requires a transport attempt document");
+    }
+    writeJsonAtomic(this.#reviewTransportAttemptPath(transportRequestId), doc);
+    return doc;
+  }
+
+  async getReviewTransportAttempt(transportRequestId) {
+    return readJsonIfPresent(this.#reviewTransportAttemptPath(transportRequestId));
+  }
+
+  async listReviewTransportAttempts() {
+    return this.#listJsonDocs(this.reviewTransportAttemptsDir);
+  }
+
+  async putReviewTransportResponse(transportRequestId, doc) {
+    if (!doc || typeof doc !== "object") {
+      throw new Error("putReviewTransportResponse requires a transport response document");
+    }
+    writeJsonAtomic(this.#reviewTransportResponsePath(transportRequestId), doc);
+    return doc;
+  }
+
+  async getReviewTransportResponse(transportRequestId) {
+    return readJsonIfPresent(this.#reviewTransportResponsePath(transportRequestId));
+  }
+
+  async listReviewTransportResponses() {
+    return this.#listJsonDocs(this.reviewTransportResponsesDir);
   }
 }
 
