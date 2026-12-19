@@ -45,6 +45,7 @@ const codexDriver = {
       "--sandbox", "read-only",
       "--ephemeral",
       "--ignore-user-config",
+      "--skip-git-repo-check", // empty temp cwd is not a git repo
       "--json",
       "--output-schema", schemaPath,
       "--output-last-message", path.join(runDir, "last-message.json"),
